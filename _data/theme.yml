@@ -34,14 +34,14 @@ browse-buttons: true # true / false, adds previous/next arrows to items, but inc
 ##########
 # SUBJECTS PAGE
 #
-subjects-fields: 'subject-en;subject-es' # set of fields separated by ; to be featured in the cloud (leave blank or comment out to not generate)
+subjects-fields: 'subject-en;subject-pt' # set of fields separated by ; to be featured in the cloud (leave blank or comment out to not generate)
 subjects-min: 1 # min size for subject cloud, too many terms = slow load time!
 subjects-stopwords: # set of subjects separated by ; that will be removed from display, e.g. boxers;boxing
 
 ##########
 # LOCATIONS PAGE
 #
-locations-fields: 'locations_en;locations_es' # set of fields separated by ; to be featured in the cloud (leave blank or comment out to not generate)
+locations-fields: 'locations_en;locations_pt' # set of fields separated by ; to be featured in the cloud (leave blank or comment out to not generate)
 locations-min: 1 # min size for subject cloud, too many terms = slow load time!
 locations-stopwords: # set of subjects separated by ; that will be removed from display, e.g. boxers;boxing
 
@@ -71,9 +71,9 @@ year-nav-increment: 5 # set increments to auto gen nav years
 # 
 # add metadata fields for export in data downloads (tip: paste in first row of csv)
 # comma delimited list, reference url is automatic
-metadata-export-fields: "title,objectid,filename,title-es,creator,gender-strategy,description-en,description-es,date,locations_en,locations_es,subject-en,subject-es,language,source,format,type,image_thumb,rights,rightsstatement,parentid,image_thumb,vimeoid,youtubeid"
+metadata-export-fields: "title,objectid,title-pt,creator,gender-strategy,description-en,description-pt,date,locations_en,locations_pt,latitude,longitude,subject-en,subject-pt,language,source,format,type,rights,rightsstatement,parentid,vimeoid,youtubeid"
 # generate a facets list for given fields, comma delimited
-metadata-facets-fields: "subject-en;subject-es"
+metadata-facets-fields: "subject-en,subject-pt"
 
 ##########
 # Compound Objects 

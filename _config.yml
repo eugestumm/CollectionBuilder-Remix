@@ -38,18 +38,18 @@ author: Euge Stumm
 site_languages:
 - lang_id: 'en'
   lang_display: 'English'
-- lang_id: 'es'
-  lang_display: 'Español'
+- lang_id: 'pt'
+  lang_display: 'Português'
   lang_site_title: 'CollectionBuilder-Remix: Colección de Demostración'
   lang_site_tagline: Basado en el Archivo Digital de Español No Binario
   lang_site_description: "Esta colección es una demostración pedagógica basada en el <a href=\"https://eugestumm.github.io/gender-inclusive-spanish-digital-archive/\">Archivo Digital de Español No Binario</a>, diseñada para ayudar a les usuaries a familiarizarse con las funciones de CollectionBuilder-Remix. Para aprender a usar este proyecto, consulte la <a href=\"https://github.com/eugestumm/CollectionBuilder-Remix/wiki/1.-Home\">wiki del proyecto</a>."
 # Set paths, language ids, and permalinks for pages
 defaults:
 - scope:
-    path: 'es'
+    path: 'pt'
   values:
-    permalink: /es/:basename
-    lang: 'es'
+    permalink: /pt/:basename
+    lang: 'pt'
 - scope:
     path: 'pages'
   values:
@@ -77,9 +77,9 @@ metadata: main-metadata
 page_gen:
 - dir: 'items'
   lang: 'en'
-- dir: 'es/items'
-  lang: 'es'
-  title_field: 'title-es'
+- dir: 'pt/items'
+  lang: 'pt'
+  title_field: 'title-pt'
 
 ##########
 # ORGANIZATION SETTINGS

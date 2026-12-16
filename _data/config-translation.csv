@@ -1,9 +1,9 @@
-translate_id,description,en,es
+translate_id,description,en,pt
 nav-home,Navigation menu Home option,Home,Inicio
 nav-browse,Navigation menu Browse option,Browse,Búsqueda
 nav-map,Navigation menu Map option,Map,Mapa
 nav-timeline,Navigation menu Timeline option,Timeline,Cronología
-nav-data,Navigation menu Data option,Data,Metadados
+nav-data,Navigation menu Data option,Data,Metadatos
 nav-subjects,Home top subjects card title,Top Subjects,Categorías
 nav-locations,Home top locations card title,Top Locations,Ubicaciones
 nav-tags,Navigation menu Tags option,Tags,Etiquetas

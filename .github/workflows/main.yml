@@ -1,14 +1,25 @@
 name: Sync content from spreadsheet
 
-# This workflow only runs download_csv.py to pull the latest data from the
-# Google Sheet, regenerate _data/books-metadata.csv, _config.yml, and the
-# markdown pages, then commits those changes back to the repo. It does NOT
-# build or serve the Jekyll site — GitHub Pages handles that on its own
-# whenever it sees new commits on the branch it's configured to deploy from.
+# 1. sync:   runs run_updates.py to pull the latest data from the Google Sheet,
+#            regenerate _data/*.csv, _config.yml, _data/theme.yml and the
+#            markdown pages, then commits those changes back to the repo.
+# 2. build:  builds the site with Jekyll and CollectionBuilder-CSV's plugins,
+#            making small/thumbnail images of the files in objects/ first.
+# 3. deploy: publishes the site to GitHub Pages.
+#
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# (CollectionBuilder-CSV's plugins don't run in GitHub Pages' built-in build.)
+#
+# "Run workflow" (Actions tab) does all three. A push to main (for example,
+# uploading files to objects/) skips the sync and only rebuilds the site.
 "on":
   # Manual trigger: click "Run workflow" in the Actions tab any time you
   # want to pull the latest spreadsheet content on demand.
   workflow_dispatch:
+
+  # Rebuild the site (without syncing) when something is pushed to main.
+  push:
+    branches: [main]
 
   # Optional: run automatically on a schedule (uncomment to enable).
   # Cron is in UTC. This example runs once a day at 06:00 UTC.
@@ -17,10 +28,20 @@ name: Sync content from spreadsheet
 
 permissions:
   contents: write # needed so the workflow can commit and push the regenerated files
+  pages: write    # needed to publish to GitHub Pages
+  id-token: write # needed to publish to GitHub Pages
+
+# one run at a time; a newer run waits for the current one
+concurrency:
+  group: sync-and-deploy
+  cancel-in-progress: false
 
 jobs:
   sync:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1" # don't create __pycache__ files that would be committed
 
     steps:
       - name: Check out repository
@@ -44,3 +65,72 @@ jobs:
           git add -A
           git diff --staged --quiet || git commit -m "Sync content from spreadsheet [automated]"
           git push
+
+  build:
+    needs: sync
+    # run after a successful sync, or on its own when the sync was skipped (push)
+    if: always() && (needs.sync.result == 'success' || needs.sync.result == 'skipped')
+    runs-on: ubuntu-latest
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JEKYLL_ENV: production
+
+    steps:
+      - name: Check out repository (including the commit the sync just made)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Install ImageMagick and Ghostscript (for small/thumbnail images)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick ghostscript
+          # Ubuntu's ImageMagick refuses PDFs by default; allow it so PDF thumbnails can be made
+          for policy in /etc/ImageMagick-*/policy.xml; do
+            sudo sed -i 's/rights="none" pattern="PDF"/rights="read|write" pattern="PDF"/' "$policy"
+          done
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install gems
+        run: bundle install --jobs 4
+
+      - name: Restore small/thumbnail images from earlier runs
+        uses: actions/cache@v4
+        with:
+          path: |
+            objects/small
+            objects/thumbs
+          key: derivatives-${{ hashFiles('objects/*.*') }}
+          restore-keys: derivatives-
+
+      - name: Make small/thumbnail images for files in objects/
+        run: bundle exec rake generate_derivatives
+
+      - name: Set up GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build site with Jekyll
+        # base_path is this site's GitHub Pages path (e.g. /CollectionBuilder-Remix)
+        run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,23 @@
+---
+# CB-Remix: the CollectionBuilder-GH version of this site showed items at
+# /item.html?id=<objectid>. CollectionBuilder-CSV makes a page for each item
+# instead, so this page sends old links to the new address.
+permalink: /item.html
+lang: en
+layout: none
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>{{ 'title' | lang_site | escape }}</title>
+<script>
+  var id = new URLSearchParams(window.location.search).get("id");
+  window.location.replace(id
+    ? "{{ '/items/' | lang_url }}" + encodeURIComponent(id) + ".html" + window.location.hash
+    : "{{ '/browse.html' | lang_url }}");
+</script>
+</head>
+<body><p><a href="{{ '/browse.html' | lang_url }}">{{ 'title' | lang_site }}</a></p></body>
+</html>

@@ -1,59 +1,58 @@
-{%- if site.data.theme.icons -%}{% assign icons = site.data.theme.icons %}{% else %}
-{% assign cb_icons = site.pages | where: "name","cb-icons.svg" | first %}
-{% assign icons = cb_icons.icons %}{%- endif -%}
 {% if site.data.theme.map-child-objects == true %}
 {%- assign items = site.data[site.metadata] | where_exp: 'item','item.objectid' -%}
 {% else %}
-{%- assign items = site.data[site.metadata] | where_exp: 'item','item.objectid' | where_exp: 'item','item.parentid == nil' -%}
+{%- assign items = site.data[site.metadata] | where_exp: 'item','item.objectid and item.parentid == nil' -%}
 {% endif %}
-{%- assign items = items | where_exp: 'item', 'item.objectid != nil' | where_exp: 'item','item.latitude_first' -%}
-{%- assign fields = site.data.config-map | where_exp: 'field', 'field.lang contains page.lang' -%}
+{%- comment -%}
+    CB-Remix: items can have up to four locations (latitude_first ... latitude_fourth, with
+    location_first_<lang> names) as written by run_updates.py; plain latitude/longitude still work.
+    Only config-map.csv fields for the page language are used.
+{%- endcomment -%}
+{%- assign items-single = items | where_exp: 'item','item.latitude != nil and item.longitude != nil' -%}
+{%- assign items-multi = items | where_exp: 'item','item.latitude_first != nil and item.longitude_first != nil' -%}
+{%- assign items = items-single | concat: items-multi | uniq -%}
+{%- assign location-slots = "first;second;third;fourth" | split: ";" -%}
+{%- assign fields = site.data.config-map | where_exp: 'f', 'f.lang == nil or f.lang contains page.lang' -%}
 <!-- load leaflet dependencies -->
-<script src="{{ '/assets/lib/leaflet/leaflet.js' | relative_url }}"></script>
-<script src="{{ '/assets/lib/leaflet/Leaflet.fullscreen.min.js' | relative_url }}"></script>
-{% if site.data.theme.map-search == true %}<script src="{{ '/assets/lib/leaflet/fuse.min.js' | relative_url }}"></script>
-<script src="{{ '/assets/lib/leaflet/leaflet.fusesearch.js' | relative_url }}"></script>{% endif %}
-{% if site.data.theme.map-cluster == true %}<script src="{{ '/assets/lib/leaflet/leaflet.markercluster.js' | relative_url }}"></script>{% endif %}
-{% if site.data.theme.map-search == true and site.data.theme.map-cluster == true %}<script src="{{ '/assets/lib/leaflet/leaflet.markercluster.freezable.js' | relative_url }}"></script>{% endif %}
+<script src="{{ site.lib-assets | default: '/assets/lib' | relative_url }}/leaflet/leaflet.js"></script>
+<script src="{{ site.lib-assets | default: '/assets/lib' | relative_url }}/leaflet/Leaflet.fullscreen.min.js"></script>
+{% if site.data.theme.map-search == true %}<script src="{{ site.lib-assets | default: '/assets/lib' | relative_url }}/leaflet/fuse.min.js"></script>
+<script src="{{ site.lib-assets | default: '/assets/lib' | relative_url }}/leaflet/leaflet.fusesearch.js"></script>{% endif %}
+{% if site.data.theme.map-cluster == true %}<script src="{{ site.lib-assets | default: '/assets/lib' | relative_url }}/leaflet/leaflet.markercluster.js"></script>{% endif %}
+{% if site.data.theme.map-search == true and site.data.theme.map-cluster == true %}<script src="{{ site.lib-assets | default: '/assets/lib' | relative_url }}/leaflet/leaflet.markercluster.freezable.js"></script>{% endif %}
 
 <script>
 (function(){
     /* add collection map data */
     var geodata = { "type": "FeatureCollection", "features": [ 
     {% for item in items %}
-    { "type":"Feature", "geometry":{ "type":"Point", "coordinates":[{{ item.longitude_first | strip }},{{ item.latitude_first | strip }}] }, "properties":
-    { "title": {{ item.title | jsonify }}, "location": {{ item.location_first_en | jsonify }}, {% if item.image_thumb %}"image_thumb": {{ item.image_thumb | relative_url | jsonify }}, {% endif %}
-    {% for f in fields %}{{ f.field | jsonify }}: {{ item[f.field] | jsonify }},{% endfor %}{% if item.youtubeid %} "youtube": {{ item.youtubeid | jsonify }}, {% endif %}
-    "format": {{ item.format | jsonify }}, {% if  item.filename contains '/' %}"filename": "{{ item.filename }}" {% else %}"filename":{{ '/objects/' | relative_url | append: item.filename | jsonify }}{% endif %},{% if item.isbn %} "isbn": {{ item.isbn | prepend: 'http://www.worldcat.org/isbn/' | relative_url | jsonify }}, {% endif %} "link": "{% if item.parentid %}{{ item.parentid }}#{{ item.objectid }}{% else %}{{ item.objectid }}{% endif %}", "id": {{ item.objectid | jsonify }} } }{% unless forloop.last %}, {% endunless %}
-    {% if item.latitude_second %}
-    { "type":"Feature", "geometry":{ "type":"Point", "coordinates":[{{ item.longitude_second | strip }},{{ item.latitude_second | strip }}] }, "properties":
-    { "title": {{ item.title | jsonify }}, "location": {{ item.location_second_en | jsonify }}, {% if item.image_thumb %}"image_thumb": {{ item.image_thumb | relative_url | jsonify }}, {% endif %}
-    {% for f in fields %}{{ f.field | jsonify }}: {{ item[f.field] | jsonify }},{% endfor %}{% if item.youtubeid %} "youtube": {{ item.youtubeid | jsonify }}, {% endif %}
-    "format": {{ item.format | jsonify }}, {% if  item.filename contains '/' %}"filename": "{{ item.filename }}" {% else %}"filename":{{ '/objects/' | relative_url | append: item.filename | jsonify }}{% endif %},{% if item.isbn %} "isbn": {{ item.isbn | prepend: 'http://www.worldcat.org/isbn/' | relative_url | jsonify }}, {% endif %} "link": "{% if item.parentid %}{{ item.parentid }}#{{ item.objectid }}{% else %}{{ item.objectid }}{% endif %}", "id": {{ item.objectid | jsonify }} } }{% unless forloop.last %}, {% endunless %}
-    {% endif %}
-    {% if item.latitude_third %}
-    { "type":"Feature", "geometry":{ "type":"Point", "coordinates":[{{ item.longitude_third | strip }},{{ item.latitude_third | strip }}] }, "properties":
-    { "title": {{ item.title | jsonify }}, "location": {{ item.location_third_en | jsonify }}, {% if item.image_thumb %}"image_thumb": {{ item.image_thumb | relative_url | jsonify }}, {% endif %}
-    {% for f in fields %}{{ f.field | jsonify }}: {{ item[f.field] | jsonify }},{% endfor %}{% if item.youtubeid %} "youtube": {{ item.youtubeid | jsonify }}, {% endif %}
-    "format": {{ item.format | jsonify }}, {% if  item.filename contains '/' %}"filename": "{{ item.filename }}" {% else %}"filename":{{ '/objects/' | relative_url | append: item.filename | jsonify }}{% endif %},{% if item.isbn %} "isbn": {{ item.isbn | prepend: 'http://www.worldcat.org/isbn/' | relative_url | jsonify }}, {% endif %} "link": "{% if item.parentid %}{{ item.parentid }}#{{ item.objectid }}{% else %}{{ item.objectid }}{% endif %}", "id": {{ item.objectid | jsonify }} } }{% unless forloop.last %}, {% endunless %}
-    {% endif %}
-    {% if item.latitude_fourth %}
-    { "type":"Feature", "geometry":{ "type":"Point", "coordinates":[{{ item.longitude_fourth | strip }},{{ item.latitude_fourth | strip }}] }, "properties":
-    { "title": {{ item.title | jsonify }}, "location": {{ item.location_fourth_en | jsonify }}, {% if item.image_thumb %}"image_thumb": {{ item.image_thumb | relative_url | jsonify }}, {% endif %}
-    {% for f in fields %}{{ f.field | jsonify }}: {{ item[f.field] | jsonify }},{% endfor %}{% if item.youtubeid %} "youtube": {{ item.youtubeid | jsonify }}, {% endif %}
-    "format": {{ item.format | jsonify }}, {% if  item.filename contains '/' %}"filename": "{{ item.filename }}" {% else %}"filename":{{ '/objects/' | relative_url | append: item.filename | jsonify }}{% endif %},{% if item.isbn %} "isbn": {{ item.isbn | prepend: 'http://www.worldcat.org/isbn/' | relative_url | jsonify }}, {% endif %} "link": "{% if item.parentid %}{{ item.parentid }}#{{ item.objectid }}{% else %}{{ item.objectid }}{% endif %}", "id": {{ item.objectid | jsonify }} } }{% unless forloop.last %}, {% endunless %}
-    {% endif %}
-    {% endfor %}
+    {%- capture points -%}{% if item.latitude_first %}{% for s in location-slots %}{% assign lat = 'latitude_' | append: s %}{% assign lon = 'longitude_' | append: s %}{% assign loc = 'location_' | append: s | append: '_' | append: page.lang %}{% if item[lat] and item[lon] %}{{ item[lon] | strip }}^^{{ item[lat] | strip }}^^{{ item[loc] | strip | replace: '^', ' ' }}^^||{% endif %}{% endfor %}{% else %}{{ item.longitude | strip }}^^{{ item.latitude | strip }}^^^^||{% endif %}{%- endcapture -%}
+    {%- assign points = points | split: '||' -%}
+    {% for point in points %}{% assign p = point | split: '^^' %}
+    { "type":"Feature", "geometry":{ "type":"Point", "coordinates":[{{ p[0] }},{{ p[1] }}] }, "properties":
+    { 
+        {% if p[2] %}"location": {{ p[2] | escape | jsonify }},{% endif %}
+        {% for f in fields %}{% if item[f.field] %}{{ f.field | escape | jsonify }}:{{ item[f.field] | strip | escape | jsonify }}, {%- endif -%}{%- endfor -%}
+        {% if item.image_thumb %}"img": {{ item.image_thumb | relative_url | jsonify }},{% endif %}
+        {% if item.display_template %}"template": {{ item.display_template | escape | jsonify }}, {%- endif -%}
+        {% if item.format %}"format": {{ item.format | escape | jsonify }}, {%- endif -%}
+        {% if item.image_alt_text %}"alt": {{ item.image_alt_text | escape | jsonify }}, {%- endif -%}
+        {% if item.parentid %}"parent": {{ item.parentid | jsonify }}, {%- endif -%}
+        {% if item.isbn %}"isbn": {{ item.isbn | prepend: 'https://www.worldcat.org/isbn/' | jsonify }},{% endif %}
+        "title": {{ item | lang_title | escape | jsonify }},
+        "id": {{ item.objectid | jsonify }} 
+    } },{% endfor %}{% endfor %}
     ]};
 
-    /* check for url parameters and set initial view options */ 
+    /* check for url parameters and setup initial view options */ 
     let url = new URL(window.location);
-    var mapCenter = url.searchParams.get('location') ? url.searchParams.get('location').split(',') : [{{ site.data.theme.latitude | default: 46.727485 }}, {{ site.data.theme.longitude | default: -117.014185 }}];
-    var mapZoom = url.searchParams.get('location') ? 16 : {{ site.data.theme.zoom-level | default: 5 }};
+    const locationSearchParams = url.searchParams.get('location');
+    var mapCenter = locationSearchParams ? locationSearchParams.split(',') : [{{ site.data.theme.latitude | default: 46.727485 }}, {{ site.data.theme.longitude | default: -117.014185 }}];
+    var mapZoom = locationSearchParams ? 16 : {{ site.data.theme.zoom-level | default: 5 }};
     var markerFilter = url.searchParams.get('marker') ? url.searchParams.get('marker') : "";
 
-    /* init map, set center and zoom */
-    var map = L.map('map').setView(mapCenter, mapZoom);
+    /* init map */
+    var map = L.map('mapContainer');
 
     /* add map layer options */
     var Esri_WorldStreetMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
@@ -82,10 +81,10 @@
     {{ site.data.theme.map-base | default: 'Esri_WorldStreetMap' }}.addTo(map);
 
     {% if site.data.theme.map-search == true %}
-    /* add leaflet-fusesearch */
+    /* add search, https://github.com/naomap/leaflet-fusesearch */
     var options = {
-        title: 'Search Map Items',
-        locationholder: 'Search map items...',
+        title: {{ 'map-search-title' | translate: 'Search Map Items' | jsonify }},
+        placeholder: {{ 'map-search-placeholder' | translate: 'Search map items...' | jsonify }},
         threshold: {{ site.data.theme.map-search-fuzziness | default: 0.35 }},
         showResultFct: function(feature, container) {
             var result = `<strong>${feature.properties.title}</strong><br>`;
@@ -124,76 +123,70 @@
         {% if site.data.theme.map-search == true %}, removeOutsideVisibleBounds: false{% endif %} 
     });{% endif %}
 
-    /* function to create object popups */
+    /* get icons function */ 
+    {% include helpers/get-icon.js %}
+
+    /* object popup function */
     function objectPopups(feature, layer) {
-        {% if site.data.theme.map-search == true %}
-        /* bind feature for search */
+        {% if site.data.theme.map-search == true %}/* bind feature for search */
         feature.layer = layer;{% endif %}
-        /* calculate item link */
-        var itemHref = '{% unless page.lang == site.site_languages[0]["lang_id"] %}{{ "/item.html" | prepend: page.lang | prepend: "/" | relative_url | append: "?id=" }}{% else %}{{ "/item.html" | relative_url | append: "?id=" }}{% endunless %}' + feature.properties.link;
-        /* find object thumb, prefer explicit image_thumb if provided */
-        var thumbSrc;
-        if (feature.properties.image_thumb) {
-            thumbSrc = feature.properties.image_thumb;
-        } else if (feature.properties.youtube) {
-            thumbSrc = 'https://img.youtube.com/vi/' +  feature.properties.youtube + '/default.jpg';
-        } else if (feature.properties.format && feature.properties.format.includes("image")) {
-            thumbSrc = feature.properties.filename;
-        } else if (feature.properties.format && feature.properties.format.includes("audio")) {
-            thumbSrc = '{{ "/assets/lib/icons/" | relative_url }}{{ icons.icon-audio }}.svg';
-        } else if (feature.properties.format && feature.properties.format.includes("video")) {
-            thumbSrc = '{{ "/assets/lib/icons/" | relative_url }}{{ icons.icon-video }}.svg'; 
-        } else if (feature.properties.format && feature.properties.format.includes("pdf")) {
-            thumbSrc = '{{ "/assets/lib/icons/" | relative_url }}{{ icons.icon-pdf }}.svg';
-        } else if (feature.properties.format && feature.properties.format.includes("compound")) {
-            thumbSrc = '{{ "/assets/lib/icons/" | relative_url }}{{ icons.icon-compound-object }}.svg';  
-        } else if (feature.properties.format && feature.properties.format.includes("multiple")) {
-            thumbSrc = '{{ "/assets/lib/icons/" | relative_url }}{{ icons.icon-multiple }}.svg';        
+        // find item link
+        var itemHref = `{{ '/items/' | lang_url }}${ feature.properties.parent ? feature.properties.parent + ".html#" + feature.properties.id : feature.properties.id + ".html"}`;
+        // find image
+        var imgAlt = feature.properties.alt ? feature.properties.alt : feature.properties.title;
+        var thumbImg;
+        if (feature.properties.img) {
+            thumbImg = '<img class="map-thumb" src="' + feature.properties.img + '" alt="' + imgAlt + '">';
         } else {
-            thumbSrc = '{{ "/assets/lib/icons/" | relative_url }}{{ icons.icon-default }}.svg';
-        }    
-        /* create popup content */
+            thumbImg = getIcon(feature.properties.template,feature.properties.format,"thumb")
+        }
+        // set up popup content
         var popupTemplate = '<h2 class="h4"><a class="text-dark" href="' + itemHref + '">' +
             feature.properties.title + '</a></h2><div class="text-center"><a href="' + itemHref + 
-            '" ><img class="mapthumb img-thumb" src="' +  thumbSrc + '" alt="item thumbnail"></a></div><p><strong>{% include translate.html id="metadata-location" default="Location" %}:</strong> ' + feature.properties.location + '<br>';
-        /* add metadata fields */
-        {% for f in fields %}{% if f.translate_id_map %}
-        if (feature.properties[{{ f.field | jsonify }}]) {
-            popupTemplate += '<strong>{{ site.data.config-translation | where: "translate_id", f.translate_id_map | map: page.lang | first }}:</strong> ' + feature.properties[{{ f.field | jsonify }}] + '<br>'; 
+            '" >' + thumbImg + '</a></div><p>';
+        if (feature.properties.location) {
+            popupTemplate += '<strong>' + {{ 'metadata-location' | translate: 'Location' | jsonify }} + ':</strong> ' + feature.properties.location + '<br>';
+        }
+        {% for f in fields %}{% if f.translate_id_map or f.display_name %}
+        if (feature.properties[{{ f.field | escape | jsonify }}]) {
+            popupTemplate += '<strong>' + {{ f.translate_id_map | translate: f.display_name | jsonify }} + ':</strong> ' + feature.properties[{{ f.field | escape | jsonify }}] + '<br>'; 
         }
         {% endif %}{% endfor %}
-        /* add object link button to popup */
-        popupTemplate += '</p><div class="text-center"><a class="btn btn-light m-1" href="' + itemHref + '" >{% include translate.html id="home-view-item" default="View Item" %}</a>';
+        popupTemplate += '</p><div class="text-center"><a class="btn btn-light m-1" href="' + itemHref + '" >' + {{ 'home-view-item' | translate: 'View Item' | jsonify }} + '</a>';
         if (feature.properties.isbn) {
-            popupTemplate += `<br>
-            <a href="${feature.properties.isbn}" class="btn btn-light m-1" target="_blank" rel="noopener">                                    
-                <svg 
-                    class="bi icon-sprite text-body" 
-                    fill="currentColor" 
-                    aria-hidden="true">
-                    <use xlink:href="{{ '/assets/lib/cb-icons.svg' | relative_url }}#bank"/>
-                </svg> 
-                {% include translate.html id="metadata-find" default="Find at Your Library" %}
-            </a></div>`;
-        } else {
-            popupTemplate += '</div>'
-        };
-        /* add object popup to map layer */
+            popupTemplate += '<br><a class="btn btn-light m-1" href="' + feature.properties.isbn + '" target="_blank" rel="noopener"><svg class="bi icon-sprite text-body" fill="currentColor" aria-hidden="true"><use href="{{ '/assets/css/cb-icons.svg' | relative_url }}#bank"/></svg> ' + {{ 'metadata-find' | translate: 'Find at Your Library' | jsonify }} + '</a>';
+        }
+        popupTemplate += '</div>';
         layer.bindPopup(popupTemplate);
     }
-    /* function to add objects to map */
     function objectMarkers(feature,latlng) {
         var marker = L.marker(latlng, {alt: feature.properties.title});
         {% if site.data.theme.map-cluster == true %}markers.addLayer(marker);{% endif %}
         return marker;
     }
 
-    /* use geoJson features to add objects to map */
+    /* add objects from geoJson features */
     var mapFeatures = L.geoJson(geodata, {
         onEachFeature: objectPopups,
         pointToLayer: objectMarkers
     }){% if site.data.theme.map-cluster != true %}.addTo(map);{% else %};
     map.addLayer(markers);{% endif %}
+
+    {% if site.data.theme.auto-center-map == true %}
+    /* if no location was specified in the URL query parameters, auto center the map */
+    if (locationSearchParams === null) {
+        const featureBounds = mapFeatures.getBounds()
+        if (featureBounds?.isValid()) {
+            map.fitBounds(featureBounds);
+        }
+    } else {
+        /* set map view based on URL parameters */
+        map.setView(mapCenter, mapZoom);
+    }
+    {% else %}
+    /* set map view based on configuration or URL parameters */
+    map.setView(mapCenter, mapZoom);
+    {% endif %}
     
     {% if site.data.theme.map-cluster == true and site.data.theme.map-search == true %}
     /* uncluster when search is clicked */
@@ -205,7 +198,7 @@
         markers.enableClustering();
         document.querySelector('input.search-input').value = "";
     });{% endif %}
-
+    
     /* show popup if id in URL query */ 
     if (markerFilter != "") {
         {% if site.data.theme.map-cluster == true %}
@@ -228,4 +221,5 @@
     }
 
 })();
+
 </script>

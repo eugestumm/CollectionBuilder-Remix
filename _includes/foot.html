@@ -1,10 +1,11 @@
 <!-- Bootstrap bundle JS -->
-<script src="{{ '/assets/lib/bootstrap.bundle.min.js' | relative_url }}"></script>
+<script src="{{ site.lib-assets | default: '/assets/lib' | relative_url }}/bootstrap.bundle.min.js"></script>
 <!-- load other js -->
-<script src="{{ '/assets/lib/lazysizes.min.js' | relative_url }}" async></script>
-{% if layout.gallery == true or page.gallery == true %}<script src="{{ '/assets/lib/spotlight.bundle.js' | relative_url }}" defer></script>{% endif %}
-{%- assign languageNumber = site.site_languages | map: 'lang_id' | join: ';' | split: ';' | size -%}
+<script src="{{ site.lib-assets | default: '/assets/lib' | relative_url }}/lazysizes.min.js" async></script>
+{%- comment -%} CB-Remix: language switcher script {%- endcomment -%}
+{%- assign languageNumber = site.site_languages | size -%}
 {% if languageNumber >= 2 and site.site_languages[1].lang_id != 'none' %}{% include js/lang-js.html %}{% endif %}
+{% if layout.gallery == true or page.gallery == true %}<script src="{{ site.lib-assets | default: '/assets/lib' | relative_url }}/spotlight.bundle.js" defer></script>{% endif %}
 {% if page.custom-foot or layout.custom-foot %}
 {%- assign page_feet = page.custom-foot | split: ";" -%}
 {%- assign layout_feet = layout.custom-foot | split: ";" -%}

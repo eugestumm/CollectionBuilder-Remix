@@ -1,0 +1,19 @@
+---
+# CB-Remix: web page item layout
+# Used for items whose format is "application/html" (display_template "webpage").
+# Embeds "object_location" in an iframe, with a button to open the page in a new tab.
+# Note: some websites do not allow being embedded; the button still works for those.
+layout: item/item-page-base
+---
+
+<div class="card mb-4 text-center">
+
+    <div class="ratio ratio-16x9">
+        <iframe title="webpage embed of {{ page.title | escape }}" src="{{ page.object_location }}" allowfullscreen loading="lazy"></iframe>
+    </div>
+
+    <div class="card-body">
+        <a href="{{ page.object_location }}" target="_blank" rel="noopener" class="btn btn-outline-primary">{% include translate.html id="item-view-webpage" default="Open Webpage" %}</a>
+    </div>
+
+</div>

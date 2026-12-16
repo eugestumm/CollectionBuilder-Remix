@@ -2,7 +2,8 @@
 """
 CB-Remix-scripts/update_home_infographic.py
 
-Rewrites _includes/home-infographic.html from a known-good template,
+Rewrites _layouts/home-infographic.html from a known-good template
+(the CollectionBuilder-CSV home page layout),
 substituting the CURRENT spreadsheet's lang1-id/lang2-id into the two
 bilingual featured-terms field="..." attributes.
 
@@ -16,24 +17,36 @@ import pandas as pd
 
 TEMPLATE = """---
 # Default home page with boxes providing collection stats
+# CB-Remix: titles are translation ids from config-translation.csv, and the
+# featured-terms fields list one field per language. run_updates.py rewrites
+# this file from CB-Remix-scripts/update_home_infographic.py, so edit both.
 layout: page
 ---
-{{%- assign items = site.data[site.metadata] | where_exp: 'item', 'item.objectid != nil' -%}}
 <div class="row">
+
   <div class="col-md-8">
+
     {{% include index/description.html %}}
-    {{% include index/carousel.html title="Sample Items" height="300" %}}
-  
+    {{% include index/carousel.html title="home-carousel-items" %}}
+    
   </div>
   <div class="col-md-4">  
+
     {{% include index/time.html %}}
+
     {{% include index/featured-terms.html field="subject-{lang1_id};subject-{lang2_id}" title="home-subjects" btn-color="primary" %}}
+
     {{% include index/featured-terms.html field="locations_{lang1_id};locations_{lang2_id}" title="home-locations" btn-color="outline-secondary" %}}
-    {{% include index/objects.html %}}
+    
+    {{% include index/content.html %}}
+
   </div>
   <div class="col-md-12">
+
     {{% include index/data-download.html %}}
+
   </div>
+
 </div>
 """
 

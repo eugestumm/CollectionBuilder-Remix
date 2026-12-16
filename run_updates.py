@@ -22,7 +22,9 @@ memory / onto disk:
   3. Hands each sheet's data off to a dedicated script in CB-Remix-scripts/,
      each doing exactly one job:
        - CB-Remix-scripts/export_metadata_csv.py               -> cleans + writes
-         the main-metadata sheet to _data/main-metadata.csv
+         the main-metadata sheet to _data/main-metadata.csv (and, through
+         add_csv_object_fields.py, fills in CollectionBuilder-CSV's
+         object_location / image_small / image_thumb / display_template)
        - CB-Remix-scripts/export_navbar_csv.py                 -> cleans + writes
          the nav-bar sheet to _data/config-nav.csv
        - CB-Remix-scripts/export_browse_csv.py                 -> cleans + writes
@@ -57,8 +59,9 @@ memory / onto disk:
        - Locally: yes, by default, so you get a live dev server.
        - In GitHub Actions: no, automatically. GitHub Actions sets the
          GITHUB_ACTIONS=true environment variable on every runner, so this
-         script detects that and skips the (blocking) dev server — GitHub
-         Pages builds the site itself from the synced files. See
+         script detects that and skips the (blocking) dev server — the
+         "Build and deploy site" workflow (.github/workflows/deploy.yml)
+         builds and publishes the site after each sync. See
          should_serve_jekyll() below.
        - Either behavior can also be forced manually with --serve /
          --no-serve, e.g. if you want to test the CI code path locally.
@@ -443,7 +446,10 @@ def load_all_sheets(ods_path: pathlib.Path, output_dir: pathlib.Path) -> dict:
         if sheet_name == CONFIG_SHEET_NAME:
             continue  # already loaded above
         df = read_sheet(ods_path, sheet_name)
-        df = clean_dataframe(df)
+        # CB-Remix (CSV): keep "0" in config-theme, where it means "off"
+        # (e.g. data-child-objects = 0); export_theme() turns 1/0 into true/false.
+        if sheet_name != THEME_SHEET_NAME:
+            df = clean_dataframe(df)
         dataframes[sheet_name] = df
         print(f"[INFO] [{sheet_name}] Loaded into memory only ({len(df)} rows) — not exported to CSV")
 
@@ -496,7 +502,7 @@ def main():
         print(
             "[INFO] Sync complete. Skipping 'jekyll serve' "
             f"({'--no-serve given' if args.no_serve else 'GITHUB_ACTIONS env var detected'}); "
-            "GitHub Pages will build the site itself."
+            "The \"Build and deploy site\" workflow builds and publishes the site."
         )
         return
 

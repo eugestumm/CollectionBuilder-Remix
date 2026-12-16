@@ -1,4 +1,5 @@
 ---
+permalink: /es/data.html
 title: Datos
 layout: data
 ---

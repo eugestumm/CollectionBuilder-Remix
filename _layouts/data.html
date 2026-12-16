@@ -1,9 +1,10 @@
 ---
 # "Data" page with table and data download options
 layout: page
-custom-foot: js/table-js.html
+custom-foot: js/table-js.html 
 ---
-{% assign fields = site.data.config-table | where_exp: 'field', 'field.lang contains page.lang' | map: 'translate_id_table' %}
+{%- comment -%} CB-Remix: only config-table.csv fields for the page language; headers from translate_id_table {%- endcomment -%}
+{% assign fields = site.data.config-table | where_exp: 'f', 'f.lang == nil or f.lang contains page.lang' %}
 {% include data-download-modal.html %}
 
 {{ content }}
@@ -13,10 +14,11 @@ custom-foot: js/table-js.html
         <thead>
             <tr>
                 {% for f in fields %}
-                <th scope="col">{{ site.data.config-translation | where: "translate_id", f | map: page.lang | first }}</th>
+                <th scope="col">{{ f.translate_id_table | translate: f.display_name }}</th>
                 {% endfor %}
-                <th>Link</th>
+                <th>{% include translate.html id="data-link" default="Link" %}</th>
             </tr>
         </thead>
     </table>
 </div>
+    

@@ -6,7 +6,7 @@
                 class="bi icon-sprite text-body" 
                 fill="currentColor" 
                 aria-hidden="true">
-                <use xlink:href="{{ '/assets/lib/cb-icons.svg' | relative_url }}#globe"/>
+                <use xlink:href="{{ '/assets/css/cb-icons.svg' | relative_url }}#globe"/>
             </svg> 
             {{ l.lang_display }}
         </a>
@@ -14,13 +14,14 @@
     </div>
 </div>-->
 
+{%- assign altLang = site.site_languages | where: "lang_id", page.lang | first -%}
 <div class="dropdown p-2 sticky-button">
     <button class="btn btn-light dropdown-toggle border border-dark" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
         <svg 
             class="bi icon-sprite text-body" 
             fill="currentColor" 
             aria-hidden="true">
-            <use xlink:href="{{ '/assets/lib/cb-icons.svg' | relative_url }}#globe"/>
+            <use xlink:href="{{ '/assets/css/cb-icons.svg' | relative_url }}#globe"/>
         </svg> 
         {% if page.lang == site.site_languages[0]['lang_id'] %}{{ site.site_languages[0]['lang_display'] }}{% else %}{{ altLang.lang_display }}{% endif %}
     </button>

@@ -169,6 +169,12 @@ def export_theme(
         "base-font-family":            "base-font-family",
         "font-cdn":                    "font-cdn",
 
+        # CollectionBuilder-CSV browse page options (new in CSV)
+        "advanced-search":             "advanced-search",
+        "faceted-search":              "faceted-search",
+        "default-sort-field":          "default-sort-field",
+        "featured-image-alt-text":     "featured-image-alt-text",
+
         # Pajuba words page
         "pajuba-words-field":          "pajuba-words-field",
         "pajuba-words-min":            "pajuba-words-min",
@@ -250,6 +256,39 @@ def export_theme(
         return result
 
     path_segment_re = re.compile(r"^([\w-]+)(?:\[(\d+)\])?$")
+
+    # ── CB-Remix (CSV): turn spreadsheet text into real true/false/numbers ──
+    # The spreadsheet sends everything as text (a ticked box arrives as "1"),
+    # but CollectionBuilder-CSV checks options like `map-search == true`, so
+    # "1" would quietly switch them off.
+    BOOLEAN_FIELDS = {
+        "browse-buttons", "auto-center-map", "map-search", "map-cluster",
+        "map-child-objects", "timeline-child-objects", "data-child-objects",
+        "carousel-child-objects", "browse-child-objects", "search-child-objects",
+        "advanced-search", "faceted-search",
+    }
+    NUMBER_FIELDS = {
+        "subjects-min", "locations-min", "latitude", "longitude", "zoom-level",
+        "map-search-fuzziness", "map-cluster-radius", "year-nav-increment",
+        "pajuba-words-min",
+    }
+
+    def coerce_value(path: str, value):
+        text = str(value).strip()
+        if path in BOOLEAN_FIELDS:
+            if text.lower() in ("1", "1.0", "true", "yes", "y", "verdadero"):
+                return True
+            if text.lower() in ("0", "0.0", "false", "no", "n", "falso"):
+                return False
+        if path in NUMBER_FIELDS:
+            try:
+                number = float(text)
+                return int(number) if number.is_integer() and "." not in text else number
+            except ValueError:
+                return value
+        if path == "navbar-color" and text.startswith("navbar-"):
+            return text[len("navbar-"):]  # CSV uses "dark"/"light", GH used "navbar-dark"
+        return value
 
     def set_yaml_path(theme_data, path: str, value, create_missing: bool = False) -> bool:
         """Set a value at a dot/bracket path like "icons.icon-image".
@@ -334,6 +373,7 @@ def export_theme(
 
     yaml = YAML()
     yaml.preserve_quotes = True
+    yaml.width = 4096  # CB-Remix: don't re-wrap long lines (keeps diffs and upstream merges small)
 
     with open(yaml_path, "r", encoding="utf-8") as fh:
         theme_data = yaml.load(fh)
@@ -350,6 +390,7 @@ def export_theme(
             continue
 
         value = resolve_lang_template(value, lang1_name, lang2_name, lang1_id, lang2_id)
+        value = coerce_value(yaml_field_path, value)
 
         if set_yaml_path(theme_data, yaml_field_path, value, create_missing=False):
             updated.append(yaml_field_path)

@@ -1,4 +1,5 @@
 ---
+permalink: /es/timeline.html
 title: Línea de Tiempo
 layout: timeline
 ---

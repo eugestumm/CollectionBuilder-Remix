@@ -71,9 +71,13 @@ def build_pages_from_sheet(pages_df, config_df=None, base_dir: str = ".") -> Non
         - lang1 (pages/):  title, layout, permalink, then any extra-metadata
           keys. permalink IS included, since only the lang2 folder gets an
           automatic permalink prefix from _config.yml's `defaults:` block.
-        - lang2 folder:    title, layout, then any extra-metadata keys.
-          permalink is deliberately OMITTED here — Jekyll's `defaults:`
-          scope for that path already assigns a permalink automatically.
+        - lang2 folder:    title, layout, permalink, then any extra-metadata
+          keys. CB-Remix (CSV): permalink is the lang1 permalink with
+          "/<lang2>" in front (e.g. /search/ -> /es/search/), so both
+          versions of a page always have matching addresses. Rows with no
+          permalink fall back to _config.yml's `defaults:` (/<lang2>/:basename).
+        - Rows with layout "item" are skipped: CollectionBuilder-CSV
+          generates item pages itself.
 
     "extra-metadata" is parsed as one "key: value" pair per line (a cell can
     have multiple lines if the sheet author used Alt+Enter for more than
@@ -85,18 +89,16 @@ def build_pages_from_sheet(pages_df, config_df=None, base_dir: str = ".") -> Non
     (since lang2 never uses it). This is why, for example, a row with only
     a permalink and no lang2 title/content produces just the lang1 page.
 
-    Special case: the "index" filename is never written to the lang1
-    (pages/) folder — Jekyll doesn't want a pages/index.md alongside the
-    site's own root index. Instead, it's written directly at the project
-    root as <base_dir>/index.md, with a different field set matching
-    Jekyll/CollectionBuilder's homepage convention:
-        layout: <layout column, cleaned>
-        title:  <title-lang1 column, whatever it's actually called>
-        lang:   <config's "lang1-id", e.g. "en">
-    (no permalink — the root index doesn't need one).
-    The lang2 (foreign-language) version of "index" is unaffected by this
-    and still goes through the normal lang2 handling below, e.g. producing
-    <lang2 folder>/index.md as the site's foreign-language homepage.
+    Special case: the "index" filename is the home page. CB-Remix (CSV):
+    it's written to pages/index.md (where CollectionBuilder-CSV keeps its
+    home page) with this field set:
+        layout:    <layout column, cleaned>
+        title:     <title-lang1 column, whatever it's actually called>
+        permalink: /
+        lang:      <config's "lang1-id", e.g. "en">
+    An old root index.md from the CollectionBuilder-GH version is removed.
+    The lang2 version of "index" goes through the normal lang2 handling,
+    producing <lang2 folder>/index.md with permalink /<lang2>/.
     """
     import io
     import pathlib
@@ -265,26 +267,37 @@ def build_pages_from_sheet(pages_df, config_df=None, base_dir: str = ".") -> Non
 
         permalink = clean(row[COL_PERMALINK])
         layout = clean_layout(row[COL_LAYOUT])
+
+        # CB-Remix (CSV): CollectionBuilder-CSV builds every item page itself
+        # (items/<objectid>.html and <lang2>/items/<objectid>.html), so the old
+        # CollectionBuilder-GH "item" page (layout: item) is no longer needed.
+        if layout == "item":
+            print(f"[INFO] Skipping page {filename!r} (layout: item) — CollectionBuilder-CSV generates item pages")
+            continue
         extra_meta = parse_extra_metadata(clean(row[COL_EXTRA_METADATA]))
 
         title1 = clean(row[COL_TITLE_LANG1])
         content1 = clean(row[COL_CONTENT_LANG1])
 
         if filename == ROOT_INDEX_FILENAME:
-            # Special case: site homepage. Written directly at the project
-            # root (base_dir/index.md), NOT inside pages/ — Jekyll doesn't
-            # want a pages/index.md alongside the site's own root index.
-            # Field order matches Jekyll/CollectionBuilder's expectation:
-            # layout, title, lang (lang comes from config's "lang1-id",
-            # not from a spreadsheet column on this row).
+            # Special case: site homepage. CB-Remix (CSV): written to
+            # pages/index.md with "permalink: /", which is where
+            # CollectionBuilder-CSV keeps its home page.
+            # Field order: layout, title, permalink, lang (lang comes from
+            # config's "lang1-id", not from a spreadsheet column on this row).
             front_matter_root = {}
             if layout:
                 front_matter_root["layout"] = layout
             if title1:
                 front_matter_root["title"] = title1
+            front_matter_root["permalink"] = "/"
             front_matter_root["lang"] = lang1_id
             front_matter_root.update(extra_meta)
-            write_markdown(base, filename, front_matter_root, content1)
+            write_markdown(lang1_dir, filename, front_matter_root, content1)
+            old_root_index = base / f"{filename}.md"
+            if old_root_index.exists():
+                old_root_index.unlink()
+                print(f"[INFO] Removed old {old_root_index} (home page now lives in pages/index.md)")
         elif title1 or content1 or permalink or layout or extra_meta:
             # ── lang1 (English) -> pages/<filename>.md ─────────────────
             front_matter1 = {}
@@ -306,5 +319,12 @@ def build_pages_from_sheet(pages_df, config_df=None, base_dir: str = ".") -> Non
                 front_matter2["title"] = title2
             if layout:
                 front_matter2["layout"] = layout
+            # CB-Remix (CSV): give the lang2 page the same address as the lang1
+            # page with "/<lang2>" in front (e.g. /search/ -> /es/search/,
+            # / -> /es/), so the language button can always switch between them.
+            if filename == ROOT_INDEX_FILENAME:
+                front_matter2["permalink"] = f"/{lang2_folder_name}/"
+            elif permalink:
+                front_matter2["permalink"] = f"/{lang2_folder_name}/" + permalink.lstrip("/")
             front_matter2.update(extra_meta)
             write_markdown(lang2_dir, filename, front_matter2, content2)

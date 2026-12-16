@@ -1,21 +1,33 @@
 ---
 # Default home page with boxes providing collection stats
+# CB-Remix: titles are translation ids from config-translation.csv, and the
+# featured-terms fields list one field per language. run_updates.py rewrites
+# this file from CB-Remix-scripts/update_home_infographic.py, so edit both.
 layout: page
 ---
-{%- assign items = site.data[site.metadata] | where_exp: 'item', 'item.objectid != nil' -%}
 <div class="row">
+
   <div class="col-md-8">
+
     {% include index/description.html %}
-    {% include index/carousel.html title="Sample Items" height="300" %}
-  
+    {% include index/carousel.html title="home-carousel-items" %}
+    
   </div>
   <div class="col-md-4">  
+
     {% include index/time.html %}
+
     {% include index/featured-terms.html field="subject-en;subject-es" title="home-subjects" btn-color="primary" %}
+
     {% include index/featured-terms.html field="locations_en;locations_es" title="home-locations" btn-color="outline-secondary" %}
-    {% include index/objects.html %}
+    
+    {% include index/content.html %}
+
   </div>
   <div class="col-md-12">
+
     {% include index/data-download.html %}
+
   </div>
+
 </div>

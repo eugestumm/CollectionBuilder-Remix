@@ -1,4 +1,5 @@
 ---
+permalink: /es/locations.html
 title: Ubicaciones
 layout: cloud
 cloud-fields: site.data.theme.locations-fields

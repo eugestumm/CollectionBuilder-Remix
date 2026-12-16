@@ -2,7 +2,7 @@
 
 A free, beginner-friendly way to build from monolingual to bilingual (or multilingual) digital collections or exhibit sites, powered entirely by a **Google Spreadsheet** and hosted for free on [GitHub Pages](https://pages.github.com/). CB-Remix is designed so you can run it from very limited hardware, including a smartphone with a web browser.
 
-CollectionBuilder-Remix ("CB-Remix") is a community interface built on top of [CollectionBuilder](https://collectionbuilder.github.io/) — specifically, it descends from [CollectionBuilder-GH](https://github.com/CollectionBuilder/collectionbuilder-gh), remixed with the live, collaborative spreadsheet-first workflow of CollectionBuilder-Sheets. See [`docs/about-collectionbuilder-remix.md`](docs/about-collectionbuilder-remix.md) for the full story, including its roots in the [Piñata Catalog](https://github.com/gbventura/pinatabooks) and the [Bajubá Digital Archive](https://github.com/eugestumm/BajubaDigitalArchive).
+CollectionBuilder-Remix ("CB-Remix") is a community interface built on top of [CollectionBuilder](https://collectionbuilder.github.io/) — specifically, it is built on [CollectionBuilder-CSV](https://github.com/CollectionBuilder/collectionbuilder-csv) (it began as a remix of [CollectionBuilder-GH](https://github.com/CollectionBuilder/collectionbuilder-gh)), remixed with the live, collaborative spreadsheet-first workflow of CollectionBuilder-Sheets. See [`docs/about-collectionbuilder-remix.md`](docs/about-collectionbuilder-remix.md) for the full story, including its roots in the [Piñata Catalog](https://github.com/gbventura/pinatabooks) and the [Bajubá Digital Archive](https://github.com/eugestumm/BajubaDigitalArchive).
 
 **Live example:** <https://eugestumm.github.io/CollectionBuilder-Remix/>
 
@@ -21,16 +21,18 @@ No Jekyll installation, no command line, and no local software are required to r
 2. **Publish the spreadsheet to the web** as an **OpenDocument Spreadsheet (.ods)** — not CSV — via *File → Share → Publish to web*.
 3. **Click the green "Use this template" button** on this repository to create your own copy.
 4. **Paste your published spreadsheet link** into `PASTE_YOUR_GOOGLE_SPREADSHEET_LINK_HERE.txt` in your new repository.
-5. **Run the "Sync content from Spreadsheet" workflow** under the repository's **Actions** tab. This pulls your metadata in and generates the site's data files.
-6. **Enable GitHub Pages** under **Settings → Pages** (source: `main` branch, `/root` folder).
+5. **Enable GitHub Pages** under **Settings → Pages**: under *Build and deployment*, set **Source** to **GitHub Actions**.
+6. **Run the "Sync content from Spreadsheet" workflow** under the repository's **Actions** tab. This pulls your metadata in and generates the site's data files; when it finishes, the **Build and deploy site** workflow builds and publishes your site automatically.
 
 Full step-by-step instructions, screenshots, and troubleshooting: [https://github.com/eugestumm/CollectionBuilder-Remix/wiki/1.-Home](https://github.com/eugestumm/CollectionBuilder-Remix/wiki/1.-Home).
 
-**Keeping your site updated:** editing the spreadsheet alone does not update your live site. Every time you add or change metadata, re-run **Sync content from Spreadsheet** from the Actions tab to publish those changes.
+**Keeping your site updated:** editing the spreadsheet alone does not update your live site. Every time you add or change metadata, re-run **Sync content from Spreadsheet** from the Actions tab to publish those changes. Uploading files to `objects/` rebuilds the site on its own.
+
+**Keeping up with CollectionBuilder:** CB-Remix is built on CollectionBuilder-CSV's own history, so new CollectionBuilder-CSV versions can be merged in. Once a month, the **Check for CollectionBuilder-CSV updates** workflow opens a pull request when there is something new. See [`docs/cb-remix-on-csv.md`](docs/cb-remix-on-csv.md) for what CB-Remix changes and how updating works.
 
 ## A Note on Scale
 
-Like CollectionBuilder-GH, CB-Remix runs on GitHub Pages, which makes it best suited to small and medium collections with reasonably sized images — GitHub repositories are capped at 1GB. For larger collections or deeper customization needs, look at [CollectionBuilder-CSV](https://github.com/CollectionBuilder/collectionbuilder-csv) instead.
+CB-Remix runs on GitHub Pages, which makes it best suited to small and medium collections with reasonably sized images — GitHub repositories are capped at 1GB. Small and thumbnail versions of images and PDFs are made automatically when the site builds, so pages stay light. For larger collections, host the files elsewhere and put their full links in the spreadsheet's `filename` (or `object_location`) column.
 
 ## Minimal Computing
 

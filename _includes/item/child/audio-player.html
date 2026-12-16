@@ -1,0 +1,10 @@
+{% comment %}
+
+    Adds html audio element with source listed in object_location of a child item.
+    Provides a fallback to download the file.
+
+{%- endcomment -%}
+<audio controls class="w-100">
+    <source src="{{ child.object_location | relative_url }}">
+    {% include translate.html id="item-audio-support" default="Your browser does not support the audio element." %} <a href="{{ child.object_location | relative_url }}">{% include translate.html id="item-download-audio" default="Download Audio File" %}</a>
+</audio>

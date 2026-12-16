@@ -1,0 +1,12 @@
+{% comment %}
+
+    Adds html video element with source given in object_location.
+    Sizing is controlled using Bootstrap "ratio" styles.
+
+{%- endcomment -%}
+<div class="ratio ratio-16x9">
+    <video {% if page.image_small %}poster="{{ page.image_small | relative_url }}" {% endif %}preload="metadata" controls>
+        <source src="{{ page.object_location | relative_url }}">
+        {% include translate.html id="item-video-support" default="Your browser does not support the video element." %} <a href="{{ page.object_location | relative_url }}">{% include translate.html id="item-download-video" default="Download Video File" %}</a>
+    </video>
+</div>

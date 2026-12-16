@@ -256,6 +256,10 @@ def export_metadata_csv(metadata_df, output_path, config_df=None):
         location_cols = df.apply(expand_locations, axis=1)
         df = pd.concat([df, location_cols], axis=1)
         df = df.drop(columns=[c for c in (LATITUDE_COL, LONGITUDE_COL) if c in df.columns])
+        # CB-Remix (CSV): keep plain latitude/longitude = the first location, which
+        # CollectionBuilder-CSV uses for item page map buttons, mini maps and geodata.json
+        df[LATITUDE_COL] = df["latitude_first"]
+        df[LONGITUDE_COL] = df["longitude_first"]
 
     # ── Reorder columns to match CollectionBuilder's expected layout ────
     # Anything not in this preferred list (e.g. isbn, words_found, or any
@@ -276,6 +280,9 @@ def export_metadata_csv(metadata_df, output_path, config_df=None):
         f"subject-{lang1_id}", f"subject-{lang2_id}",
         "language", "source", "format", "type", "rights", "rightsstatement",
         "vimeoid", "youtubeid",
+        # CollectionBuilder-CSV object fields (see add_csv_object_fields.py)
+        "object_location", "image_small", "image_thumb", "display_template",
+        "latitude", "longitude",
     ]
     ordered_cols = [c for c in preferred_order if c in df.columns]
     remaining_cols = [c for c in df.columns if c not in ordered_cols]
@@ -299,6 +306,12 @@ def export_metadata_csv(metadata_df, output_path, config_df=None):
     # occurrence comes from formulas resolving blank source cells to 0.
     # Safe to strip globally rather than column-by-column.
     df = df.replace([0, "0", 0.0, "0.0"], "")
+
+    # ── CollectionBuilder-CSV object fields ──────────────────────────────
+    # Fill object_location / image_small / image_thumb / display_template
+    # from filename / youtubeid / format where they are blank.
+    from add_csv_object_fields import add_csv_object_fields
+    df = add_csv_object_fields(df)
 
     output_path = pathlib.Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)

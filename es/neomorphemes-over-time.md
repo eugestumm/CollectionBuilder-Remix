@@ -1,4 +1,5 @@
 ---
+permalink: /es/neomorphemes-over-time.html
 title: Uso de Neomorfemas a lo Largo del Tiempo
 layout: default
 ---

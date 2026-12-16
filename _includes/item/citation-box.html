@@ -1,0 +1,14 @@
+{% comment %}
+
+    Adds a basic citation box for the item with reference link to the item page.
+
+{%- endcomment -%}
+<div class="card">
+    <div class="card-header">{% include translate.html id="item-attribution" default="Attribution" %}</div>
+    <div class="card-body">
+        <dl>
+            <dt>{% include translate.html id="item-citation" default="Citation" %}:</dt>
+            <dd>"{{ page.title }}", {{ 'title' | lang_site }}, {% if site.organization-name %}{{ site.organization-name }}, {% endif %}<a href="{{ page.url | absolute_url }}">{{ page.url | absolute_url }}</a></dd>
+        </dl>
+    </div>
+</div>

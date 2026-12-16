@@ -1,4 +1,5 @@
 ---
+permalink: /es/method.html
 title: Método
 layout: page
 ---

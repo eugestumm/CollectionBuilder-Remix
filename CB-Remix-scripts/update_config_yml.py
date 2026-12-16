@@ -80,6 +80,8 @@ def update_config_yml(
         "url":                                      "url",
         "baseurl":                                  "baseurl",
         "source-code":                              "source-code",
+        "author":                                   "author",
+        "keywords":                                 "keywords",
 
         # lang1 (English) is the site's default language, so it uses the
         # plain top-level fields directly.
@@ -112,6 +114,15 @@ def update_config_yml(
             ("defaults[0].scope.path",   lambda v: v),
             ("defaults[0].values.lang",  lambda v: v),
             ("defaults[0].values.permalink", lambda v: f"/{v}/:basename"),
+            # CB-Remix (CSV): second set of item pages, e.g. es/items/<objectid>.html
+            ("page_gen[1].lang",         lambda v: v),
+            ("page_gen[1].dir",          lambda v: f"{v}/items"),
+            ("page_gen[1].title_field",  lambda v: f"title-{v}"),
+        ],
+        "lang1-id": [
+            ("defaults[1].values.lang",  lambda v: v),
+            # CB-Remix (CSV): default-language item pages, items/<objectid>.html
+            ("page_gen[0].lang",         lambda v: v),
         ],
     }
 
@@ -182,6 +193,7 @@ def update_config_yml(
 
     yaml = YAML()
     yaml.preserve_quotes = True
+    yaml.width = 4096  # CB-Remix: don't re-wrap long lines (keeps diffs and upstream merges small)
 
     with open(yaml_path, "r", encoding="utf-8") as fh:
         config_data = yaml.load(fh)

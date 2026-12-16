@@ -1,4 +1,5 @@
 ---
+permalink: /es/contribute.html
 title: Contribuir
 layout: page
 ---

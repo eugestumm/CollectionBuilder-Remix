@@ -1,4 +1,5 @@
 ---
+permalink: /es/how-to-cite.html
 title: Cómo Citar
 layout: page
 ---

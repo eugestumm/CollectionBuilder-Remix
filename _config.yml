@@ -1,17 +1,15 @@
 ##########
-# collectionbuilder-gh
-# Jekyll Digital Collection Generator, designed for GitHub Pages
-# https://github.com/CollectionBuilder/collectionbuilder-gh
+# collectionbuilder-csv
+# Jekyll Digital Collection Generator
+# https://github.com/CollectionBuilder/collectionbuilder-csv
 ##########
 
 ##########
-# URL VARIABLES [optional if using GitHub Pages!]
+# URL VARIABLES
 #
-# url is site domain, full URL to the production location of your collection
-# on GitHub Pages follows the pattern username.github.io
+# site domain, full URL to the production location of your collection
 url: https://eugestumm.github.io
-# baseurl is path to location on the domain if necessary e.g. /digital/hjccc
-# on GitHub Pages it is your github repository's name prefixed with a /
+# path to location on the domain if necessary e.g. /digital/hjccc
 baseurl: /CollectionBuilder-Remix
 # location of code, the full url to your github repository
 source-code: https://github.com/eugestumm/CollectionBuilder-Remix
@@ -21,20 +19,22 @@ source-code: https://github.com/eugestumm/CollectionBuilder-Remix
 #
 # title of site appears in banner
 title: 'CollectionBuilder-Remix: Collection Sample'
-
 # tagline, a short phrase that will appear throughout the site in the top banner
 tagline: Based on Gender Inclusive Spanish Digital Archive
 # description appears in meta tags and other locations
 # this description might appear in search result lists, keep around 160 characters max
-description: "This collection is a pedagogical sample based on the <a href=\"https://eugestumm.github.io/gender-inclusive-spanish-digital-archive/\"\
-  >Gender-Inclusive Spanish Digital Archive</a> to help users familiarize themselves
-  with the functions of CollectionBuilder-Remix. To learn how to use this project,
-  check out the <a href=\"https://github.com/eugestumm/CollectionBuilder-Remix/wiki/1.-Home\"\
-  >project wiki</a>."
+description: "This collection is a pedagogical sample based on the <a href=\"https://eugestumm.github.io/gender-inclusive-spanish-digital-archive/\">Gender-Inclusive Spanish Digital Archive</a> to help users familiarize themselves with the functions of CollectionBuilder-Remix. To learn how to use this project, check out the <a href=\"https://github.com/eugestumm/CollectionBuilder-Remix/wiki/1.-Home\">project wiki</a>."
+# keywords, a short list of subjects describing the collection, separated by semicolon, to appear in rich markup
+keywords: gender-inclusive spanish; non-binary language; digital archive
 # creator of the digital collection, to appear in meta tags; we typically use our GitHub usernames but feel free to just use your name
 author: Euge Stumm
 
-# Set up site language ids and display names. First language will be the site's default language
+##########
+# CB-REMIX: SITE LANGUAGES
+#
+# The first language is the site's default language (pages at the root, e.g. /browse.html).
+# The second language gets its own folder (e.g. /es/browse.html). 
+# These values are written by run_updates.py from the "config" tab of your spreadsheet.
 site_languages:
 - lang_id: 'en'
   lang_display: 'English'
@@ -42,12 +42,7 @@ site_languages:
   lang_display: 'Español'
   lang_site_title: 'CollectionBuilder-Remix: Colección de Demostración'
   lang_site_tagline: Basado en el Archivo Digital de Español No Binario
-  lang_site_description: "Esta colección es una demostración pedagógica basada en
-    el <a href=\"https://eugestumm.github.io/gender-inclusive-spanish-digital-archive/\"\
-    >Archivo Digital de Español No Binario</a>, diseñada para ayudar a les usuaries
-    a familiarizarse con las funciones de CollectionBuilder-Remix. Para aprender a
-    usar este proyecto, consulte la <a href=\"https://github.com/eugestumm/CollectionBuilder-Remix/wiki/1.-Home\"\
-    >wiki del proyecto</a>."
+  lang_site_description: "Esta colección es una demostración pedagógica basada en el <a href=\"https://eugestumm.github.io/gender-inclusive-spanish-digital-archive/\">Archivo Digital de Español No Binario</a>, diseñada para ayudar a les usuaries a familiarizarse con las funciones de CollectionBuilder-Remix. Para aprender a usar este proyecto, consulte la <a href=\"https://github.com/eugestumm/CollectionBuilder-Remix/wiki/1.-Home\">wiki del proyecto</a>."
 # Set paths, language ids, and permalinks for pages
 defaults:
 - scope:
@@ -63,30 +58,39 @@ defaults:
 ##########
 # COLLECTION SETTINGS
 #
-# Set the metadata for your collection (the name of the csv file in your _data directory that describes the objects in your collection) 
+# Set the metadata for your collection (the name of the CSV file in your _data directory that describes the objects in your collection) 
 # Use the filename of your CSV **without** the ".csv" extension! E.g. _data/demo-metadata.csv --> "demo-metadata"
 metadata: main-metadata
-
+# page generation settings [optional!]
+# [optional: only used if you need to tweak CB defaults or generate from more than one data file]
+# page_gen:
+#   - data: 'demo-metadata'
+#     template: 'item'
+#     name: 'objectid'
+#     dir: 'items'
+#     extension: 'html' 
+#     filter: 'objectid'  
+#
+# CB-Remix: one set of item pages per site language.
+# "lang" and "title_field" are CB-Remix additions to cb_page_gen.rb.
+# run_updates.py keeps these in step with the language ids in your spreadsheet.
+page_gen:
+- dir: 'items'
+  lang: 'en'
+- dir: 'es/items'
+  lang: 'es'
+  title_field: 'title-es'
 
 ##########
-# Site/Organization Branding 
-#   Uncomment these and enter information for your organization (replacing the CDIL links and name below) if you'd like to brand your site with a logo
+# ORGANIZATION SETTINGS
 #
-#organization-name: "Arte Público Press"
-#organization-link: https://artepublicopress.com/
-#organization-logo-banner: /assets/img/APP_Logo_2019.png
-#organization-logo-nav: /assets/img/app_logo_white_sm.png
-
-
-##########
-# GOOGLE SERVICES [optional!]
-#
-# leave these blank or comment out to NOT include google code. See docs/google.md
-#
-# Add your google-analytics-id to automatically add the embed code, e.g. "G-123XXXXXX"
-# google-analytics-id:
-# to populate a Google CSE add the id, e.g. "002151703305773322890:1pu3smhw1t8"
-# google-cse-id: 
+# Enter name and link for your organization (replacing the name and links below)
+# These values will be used in attribution and data 
+# organization-name: "Arte Público Press"
+# organization-link: https://artepublicopress.com/
+# Add logo image links if you would like them to appear in banner and footer. Delete or leave blank to remove logos.
+# organization-logo-banner: /assets/img/APP_Logo_2019.png
+# organization-logo-nav: /assets/img/app_logo_white_sm.png
 
 ##########
 # ROBOTS EXCLUDE
@@ -101,9 +105,11 @@ noindex: false
 # JEKYLL_ENV=production jekyll build
 # (this is done automatically by gh-pages build)
 #
+# Library directory location. This allows you to customize where the standard assets are found.
+# provide a relative path in this repository or full url 
+lib-assets: /assets/lib
 # ignore stuff
-exclude: [docs/, Rakefile, README.md, LICENSE, CITATION.cff, CODE_OF_CONDUCT.md, 
-    CONTRIBUTING.md]
+exclude: [docs/, Rakefile, rakelib/, README.md, LICENSE, CITATION.cff, CODE_OF_CONDUCT.md, CONTRIBUTING.md, SECURITY.md, AGENTS.md, CLAUDE.md, HUMANS.md, CB-Remix-scripts/, run_updates.py, PASTE_YOUR_GOOGLE_SPREADSHEET_LINK_HERE.txt, objects/object_list.csv, Gemfile, Gemfile.lock, vendor/]
 # compress CSS output
 sass:
   style: compressed

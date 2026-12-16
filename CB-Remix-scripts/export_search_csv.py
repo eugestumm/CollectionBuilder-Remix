@@ -160,6 +160,9 @@ def export_search_csv(search_df, output_path, config_df=None):
         "description": {"lang1": "{base}-{lang1_id}", "lang2": "{base}-{lang2_id}"},
         "subject":     {"lang1": "{base}-{lang1_id}", "lang2": "{base}-{lang2_id}"},
         "location":    {"lang1": "{base}-{lang1_id}", "lang2": "{base}-{lang2_id}"},
+        # CB-Remix (CSV): "locations-in-English" -> "locations_en", the column
+        # name main-metadata actually has, so locations can be searched
+        "locations":   {"lang1": "{base}_{lang1_id}", "lang2": "{base}_{lang2_id}"},
     }
     # Fallback for any translated base field not explicitly listed above.
     DEFAULT_RULE = {"lang1": "{base}-{lang1_id}", "lang2": "{base}-{lang2_id}"}

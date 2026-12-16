@@ -1,4 +1,5 @@
 ---
+permalink: /es/about.html
 title: Sobre
 layout: about
 credits: true

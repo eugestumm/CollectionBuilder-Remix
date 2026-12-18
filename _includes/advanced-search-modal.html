@@ -6,7 +6,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h1 class="modal-title h4" id="advancedSearchModalLabel">{% include translate.html id="browse-advanced-search" default="Advanced Search" %}</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% include translate.html id="close" default="Close" %}"></button>
       </div>
       <div class="modal-body">
         <form id="advancedSearchForm">
@@ -19,7 +19,7 @@
                 <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
                 <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
               </svg>
-              Add Another Field
+              {% include translate.html id="browse-add-another-field" default="Add Another Field" %}
             </button>
           </div>
         </form>
@@ -37,14 +37,14 @@
     <div class="search-row mb-4">
         <div class="row align-items-center">
             <div class="col-4 col-md-2">
-                <select class="form-select form-select-sm boolean-operator" aria-label="Boolean option">
-                    <option value="AND">AND</option>
-                    <option value="OR">OR</option>
-                    <option value="NOT">NOT</option>
+                <select class="form-select form-select-sm boolean-operator" aria-label="{% include translate.html id="browse-operator" default="Boolean option" %}">
+                    <option value="AND">{% include translate.html id="browse-and" default="AND" %}</option>
+                    <option value="OR">{% include translate.html id="browse-or" default="OR" %}</option>
+                    <option value="NOT">{% include translate.html id="browse-not" default="NOT" %}</option>
                 </select>
             </div>
             <div class="col-5 col-md-3">
-                <select class="form-select form-select-sm field-select" aria-label="Metadata Field">
+                <select class="form-select form-select-sm field-select" aria-label="{% include translate.html id="browse-field" default="Metadata Field" %}">
                     <option value="all">{% include translate.html id="browse-all-fields" default="All Fields" %}</option>
                     <option value="title">{% include translate.html id="title" default="Title" %}</option>
                     {% assign fields = site.data.config-browse | where_exp: 'f', 'f.lang == nil or f.lang contains page.lang' %}{% for f in fields %}
@@ -53,7 +53,7 @@
                 </select>
             </div>
             <div class="col-10 col-md-6">
-                <input type="text" class="form-control form-control-sm search-input" aria-label="Search term" placeholder="{% include translate.html id="browse-search-term" default="Enter search term" %}">
+                <input type="text" class="form-control form-control-sm search-input" aria-label="{% include translate.html id="browse-search-term" default="Search term" %}" placeholder="{% include translate.html id="browse-search-term" default="Enter search term" %}">
                 <div class="date-range-inputs">
                     <div class="date-input-group">
                         <input type="text" class="form-control form-control-sm start-date" aria-label="{% include translate.html id="browse-start-date" default="Start Date" %}" placeholder="{% include translate.html id="browse-start-date" default="Start Date" %}">
@@ -63,7 +63,7 @@
                 </div>
             </div>
             <div class="col-2 col-md-1">
-                <button type="button" class="btn btn-outline-danger btn-sm remove-row" aria-label="Remove condition"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn btn-outline-danger btn-sm remove-row" aria-label="{% include translate.html id="browse-remove-condition" default="Remove condition" %}"><span aria-hidden="true">&times;</span></button>
             </div>
         </div>
     </div>

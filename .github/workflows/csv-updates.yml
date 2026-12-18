@@ -1,0 +1,128 @@
+name: Check for CollectionBuilder-CSV updates
+
+# CB-Remix is built on top of CollectionBuilder-CSV's own git history, so new
+# CollectionBuilder-CSV versions can be merged in instead of redone by hand.
+#
+# Once a month (or when you click "Run workflow" in the Actions tab) this:
+#   - fetches https://github.com/CollectionBuilder/collectionbuilder-csv
+#   - if there is anything new, merges it into a new branch and opens a pull
+#     request for you to review (the site is NOT changed until you merge it)
+#   - if git can't merge it automatically, opens an issue with the steps to
+#     do the merge yourself (docs/cb-remix-on-csv.md, "Updating")
+#
+# .github/collectionbuilder-csv-version holds the CollectionBuilder-CSV commit
+# this repository currently matches. Copies made with "Use this template" (or
+# uploaded by hand) don't carry CollectionBuilder-CSV's git history, so the
+# first run connects them to it using that commit, without changing any files.
+# Each update pull request also updates that file.
+#
+# One-time setup: Settings -> Actions -> General -> Workflow permissions ->
+# tick "Allow GitHub Actions to create and approve pull requests".
+"on":
+  schedule:
+    - cron: "17 7 3 * *" # 07:17 UTC on the 3rd of each month
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM: https://github.com/CollectionBuilder/collectionbuilder-csv.git
+    steps:
+      - name: Check out repository (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge new CollectionBuilder-CSV changes into a branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "$UPSTREAM"
+          git fetch --no-tags upstream main
+          version_file=.github/collectionbuilder-csv-version
+          base=$(tr -d '[:space:]' < "$version_file" 2>/dev/null || true)
+
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Already up to date with CollectionBuilder-CSV."
+            exit 0
+          fi
+
+          new_commits=$(git log --oneline HEAD..upstream/main)
+          branch="csv-update-$(git rev-parse --short upstream/main)"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "Branch $branch already exists: a pull request for this update is already open."
+            exit 0
+          fi
+
+          git checkout -b "$branch"
+
+          # No shared history yet (template copy or hand upload): connect it to the
+          # CollectionBuilder-CSV version recorded in $version_file. "-s ours" keeps
+          # every file exactly as it is; it only records where this repo started.
+          if ! git merge-base HEAD upstream/main >/dev/null; then
+            if [ -z "$base" ]; then
+              echo "::error::$version_file is missing, so this repository can't be matched to a CollectionBuilder-CSV version."
+              exit 1
+            fi
+            git merge -s ours --allow-unrelated-histories --no-edit -m "Connect to CollectionBuilder-CSV history (${base:0:7})" "$base"
+          fi
+
+          if git merge --no-edit upstream/main; then
+            git rev-parse upstream/main > "$version_file"
+            git add "$version_file"
+            git commit -q -m "Record CollectionBuilder-CSV version $(git rev-parse --short upstream/main)"
+            git push origin "$branch"
+            {
+              echo "New changes from [CollectionBuilder-CSV](https://github.com/CollectionBuilder/collectionbuilder-csv), merged automatically with no conflicts."
+              echo
+              echo "Your live site does not change until you merge this pull request."
+              echo "Look through the changes, then merge; the site then rebuilds by itself."
+              echo
+              echo "New CollectionBuilder-CSV commits:"
+              echo '```'
+              echo "$new_commits"
+              echo '```'
+            } > pr-body.md
+            gh pr create --base main --head "$branch" \
+              --title "Update from CollectionBuilder-CSV ($(date +%Y-%m-%d))" \
+              --body-file pr-body.md
+          else
+            conflicts=$(git diff --name-only --diff-filter=U)
+            git merge --abort
+            sha=$(git rev-parse --short upstream/main)
+            if [ -n "$(gh issue list --state open --search "$sha in:title" --json number --jq '.[].number')" ]; then
+              echo "An issue for this update ($sha) is already open."
+              exit 0
+            fi
+            {
+              echo "CollectionBuilder-CSV has new changes, but some of them touch the same lines as CB-Remix's changes, so they need to be merged by hand."
+              echo
+              echo "Files with conflicts:"
+              echo '```'
+              echo "$conflicts"
+              echo '```'
+              echo "Steps: see **docs/cb-remix-on-csv.md**, section *Updating from CollectionBuilder-CSV*. In short:"
+              echo '```'
+              echo "git remote add upstream $UPSTREAM   # once"
+              echo "git fetch upstream"
+              echo "git merge -s ours --allow-unrelated-histories $base   # only if git says 'unrelated histories'"
+              echo "git merge upstream/main"
+              echo "# fix the files listed above (keep the lines marked CB-Remix), then:"
+              echo "git add -A && git commit"
+              echo "git rev-parse upstream/main > $version_file && git commit -am 'Record CollectionBuilder-CSV version' && git push"
+              echo '```'
+              echo
+              echo "New CollectionBuilder-CSV commits:"
+              echo '```'
+              echo "$new_commits"
+              echo '```'
+            } > issue-body.md
+            gh issue create --title "CollectionBuilder-CSV update $sha needs a manual merge" --body-file issue-body.md
+          fi

@@ -14,3 +14,13 @@ vendor/
 
 # temporarily ignore gemfile.lock
 Gemfile.lock
+
+# CB-Remix: objects/ IS committed (files are uploaded through GitHub), so it is not ignored here.
+# Derivatives are generated during the GitHub Actions build and are not committed.
+objects/small/
+objects/thumbs/
+objects/object_list.csv
+
+# Python
+__pycache__/
+*.pyc

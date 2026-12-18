@@ -169,6 +169,7 @@ def export_theme(
         "base-font-family":            "base-font-family",
         "font-cdn":                    "font-cdn",
 
+        "citation-box":                "citation-box",
         # CollectionBuilder-CSV browse page options (new in CSV)
         "advanced-search":             "advanced-search",
         "faceted-search":              "faceted-search",
@@ -265,7 +266,7 @@ def export_theme(
         "browse-buttons", "auto-center-map", "map-search", "map-cluster",
         "map-child-objects", "timeline-child-objects", "data-child-objects",
         "carousel-child-objects", "browse-child-objects", "search-child-objects",
-        "advanced-search", "faceted-search",
+        "advanced-search", "faceted-search", "citation-box",
     }
     NUMBER_FIELDS = {
         "subjects-min", "locations-min", "latitude", "longitude", "zoom-level",

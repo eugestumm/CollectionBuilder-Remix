@@ -1,7 +1,7 @@
 ---
-permalink: /es/about.html
 title: Sobre
 layout: about
+permalink: /es/about.html
 credits: true
 ---
 

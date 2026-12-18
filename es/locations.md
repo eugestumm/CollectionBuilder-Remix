@@ -1,7 +1,7 @@
 ---
-permalink: /es/locations.html
 title: Ubicaciones
 layout: cloud
+permalink: /es/locations.html
 cloud-fields: site.data.theme.locations-fields
 ---
 

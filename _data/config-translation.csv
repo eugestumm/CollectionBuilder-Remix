@@ -1,4 +1,4 @@
-translate_id,description,en,pt
+translate_id,description,en,es
 nav-home,Navigation menu Home option,Home,Inicio
 nav-browse,Navigation menu Browse option,Browse,Búsqueda
 nav-map,Navigation menu Map option,Map,Mapa
@@ -91,7 +91,7 @@ data-geojson-text,Download data geojson text,"Metadata for all collection items 
 data-timeline,Download data timeline title,Timeline,Cronología
 data-timeline-text,Download data timeline text,A time-focused JSON data export designed for use with <a href='https://timeline.knightlab.com/' target='_blank' rel='noopener'>TimelineJS</a>.,Una exportación de datos JSON centrada en el tiempo diseñada para su uso con <a href='https://timeline.knightlab.com/' target='_blank' rel='noopener'>TimelineJS</a>.
 data-source,Download data source code title,Website Source Code,Código fuente del sitio web
-data-source-text,Download data source code text,GitHub repository containing source code for this project built with <a href='https://github.com/CollectionBuilder/collectionbuilder-csv' target='_blank' rel='noopener'>CollectionBuilder-CSV</a>.,Repositorio de GitHub que contiene el código fuente de este proyecto creado con <a href='https://github.com/CollectionBuilder/collectionbuilder-csv' target='_blank' rel='noopener'>CollectionBuilder-CSV</a>.
+data-source-text,Download data source code text,GitHub repository containing source code for this project built with <a href='https://github.com/CollectionBuilder/collectionbuilder-csv' target='_blank' rel='noopener'>CollectionBuilder-CSV</a>.,Repositorio de GitHub que contiene el código fuente de este proyecto creado con <a href='https://github.com/CollectionBuilder/collectionbuilder-gh' target='_blank' rel='noopener'>CollectionBuilder-GH</a>.
 search-results,Indicates number of results found on the search page,Result(s) found,Resultado(s) encontrados
 search-options-button,Search options button on Search page,Search Options,Opciones de Búsqueda
 search-fuzzy,Fuzzy search disclaimer at bottom of Search page,Fuzzy search powered by,Búsqueda borrosa impulsado por
@@ -129,39 +129,39 @@ metadata-rightsstatement,Rights Statement field in metadata,Rights Statement,Dec
 metadata-tags,Tags field in metadata,Tags,Etiquetas
 metadata-language,Language field in metadata,Language,Idioma
 nav-about,Navigation menu About,About,Sobre
-nav-learn,Navigation menu learn,Learn,Aprender
-nav-gender-in-spanish,Navigation menu explanation on gender in Spanish,Gender in Spanish,El Género en Español
-nav-on-gender-inclusive-spanish,Navigation menu explanation on what how to gender inclusive spanish,How to Use Non-Binary Spanish,Cómo Usar el Español No Binario
-skip-to-content,Skip link at top of every page,Skip to main content,Saltar al contenido principal
-back-to-top,Scroll to top button,Back to top,Volver arriba
-close,Close button on pop-up windows,Close,Cerrar
-home-data-text,Home Collection as Data card text,Download this collection's metadata in a variety of reusable formats.,Descargue los metadatos de esta colección en varios formatos reutilizables.
-home-objects-other,Home content card: items with no type,OTHER,OTROS
-home-objects-total,Home content card: total count,TOTAL ITEMS,ÍTEMS EN TOTAL
-browse-all-fields,Browse search field menu: all fields,All Fields,Todos los campos
-browse-content-type,Browse search field menu: content type,Content Type,Tipo de contenido
-browse-advanced-search,Browse advanced search button and window title,Advanced Search,Búsqueda avanzada
-browse-filter-placeholder,Browse search box placeholder,Filter ...,Filtrar ...
-browse-search-term,Advanced search box placeholder,Enter search term,Escriba un término de búsqueda
-browse-start-date,Browse date range start,Start Date,Fecha inicial
-browse-end-date,Browse date range end,End Date,Fecha final
-browse-from,Browse active date filter: from,from,desde
-browse-until,Browse active date filter: until,until,hasta
-browse-add-field,Browse active filters: add field button,Add Field,Añadir campo
-search-placeholder,Search page box placeholder,Enter your search term...,Escriba su término de búsqueda...
-map-search-title,Map search button title,Search Map Items,Buscar ítems en el mapa
-map-search-placeholder,Map search box placeholder,Search map items...,Buscar ítems en el mapa...
-metadata-find,Find at your library button (items with ISBN),Find at Your Library,Buscar en su biblioteca
-data-link,Data table link column,Link,Enlace
-data-all,Data table: show all rows,All,Todos
-item-attribution,Item page citation box title,Attribution,Atribución
-item-citation,Item page citation label,Citation,Cita
-item-view-transcript,Item page transcript button,View Transcript,Ver transcripción
-item-view-full-map,Item page mini map button,View on Full Map,Ver en el mapa completo
-item-view-webpage,Item page button for web page items,Open Webpage,Abrir página web
-item-item,"Compound object: Item 1, Item 2...",Item,Ítem
-item-previous-item,Compound object window: previous item,Previous Item,Ítem anterior
-item-next-item,Compound object window: next item,Next Item,Ítem siguiente
-item-compare-images,Image comparison button,Compare Images,Comparar imágenes
-item-load-3d,3D model button,Load 3D Model,Cargar modelo 3D
-home-objects-webpage,Home content card: web page items,Web Pages,Páginas web
+nav-learn,Navigation menu learn,Learn,#N/A
+nav-gender-in-spanish,Navigation menu explanation on gender in Spanish,Gender in Spanish,#N/A
+nav-on-gender-inclusive-spanish,Navigation menu explanation on what how to gender inclusive spanish,How to Use Non-Binary Spanish
+skip-to-content,Skip link at top of every page,Skip to main content
+back-to-top,Scroll to top button,Back to top
+close,Close button on pop-up windows,Close
+home-data-text,Home Collection as Data card text,Download this collection's metadata in a variety of reusable formats.
+home-objects-other,Home content card: items with no type,OTHER
+home-objects-total,Home content card: total count,TOTAL ITEMS
+browse-all-fields,Browse search field menu: all fields,All Fields
+browse-content-type,Browse search field menu: content type,Content Type
+browse-advanced-search,Browse advanced search button and window title,Advanced Search
+browse-filter-placeholder,Browse search box placeholder,Filter ...
+browse-search-term,Advanced search box placeholder,Enter search term
+browse-start-date,Browse date range start,Start Date
+browse-end-date,Browse date range end,End Date
+browse-from,Browse active date filter: from,from
+browse-until,Browse active date filter: until,until
+browse-add-field,Browse active filters: add field button,Add Field
+search-placeholder,Search page box placeholder,Enter your search term...
+map-search-title,Map search button title,Search Map Items
+map-search-placeholder,Map search box placeholder,Search map items...
+metadata-find,Find at your library button (items with ISBN),Find at Your Library
+data-link,Data table link column,Link
+data-all,Data table: show all rows,All
+item-attribution,Item page citation box title,Attribution
+item-citation,Item page citation label,Citation
+item-view-transcript,Item page transcript button,View Transcript
+item-view-full-map,Item page mini map button,View on Full Map
+item-view-webpage,Item page button for web page items,Open Webpage
+item-item,"Compound object: Item 1, Item 2...",Item
+item-previous-item,Compound object window: previous item,Previous Item
+item-next-item,Compound object window: next item,Next Item
+item-compare-images,Image comparison button,Compare Images
+item-load-3d,3D model button,Load 3D Model
+home-objects-webpage,Home content card: web page items,Web Pages

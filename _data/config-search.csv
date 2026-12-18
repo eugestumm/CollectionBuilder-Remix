@@ -1,11 +1,11 @@
 field,lang,index,display
 title,en,true,true
-title-pt,pt,true,true
-date,en;pt,true,true
+title-es,es,true,true
+date,en;es,true,true
 description-en,en,true,true
-description-pt,pt,true,true
+description-es,es,true,true
 subject-en,en,true,true
-subject-pt,pt,true,true
+subject-es,es,true,true
 locations_en,en,true,false
-locations_pt,pt,true,false
-creator,en;pt,true,true
+locations_es,es,true,false
+creator,en;es,true,true

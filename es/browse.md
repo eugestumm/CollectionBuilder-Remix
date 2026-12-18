@@ -1,7 +1,7 @@
 ---
-permalink: /es/browse.html
 title: Explorar
 layout: browse
+permalink: /es/browse.html
 ---
 
 # Explorar Ítems

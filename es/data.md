@@ -1,7 +1,7 @@
 ---
-permalink: /es/data.html
 title: Datos
 layout: data
+permalink: /es/data.html
 ---
 
 # Metadatos de la Colección
